@@ -1,0 +1,55 @@
+{% load helpers %}
+<div class="card">
+  <h2 class="card-header">
+    Kabelweg{% if chain.position %} – Position {{ chain.position }}{% endif %}
+    {% if chain.complete %}<span class="badge text-bg-success ms-2">durchgehend</span>
+    {% else %}<span class="badge text-bg-warning ms-2">offenes Ende</span>{% endif %}
+  </h2>
+  <table class="table table-hover attr-table mb-0">
+    {% for row in chain.rows %}
+      {% if row.type == 'node' %}
+        <tr{% if row.selected %} class="table-primary"{% endif %}>
+          <td style="width:2.5rem" class="text-center fs-3">
+            {% if row.end == 'up' %}<i class="mdi mdi-arrow-up-bold-circle-outline text-primary" title="Upstream"></i>
+            {% elif row.end == 'down' %}<i class="mdi mdi-arrow-down-bold-circle-outline text-secondary" title="Downstream"></i>
+            {% else %}<i class="mdi mdi-swap-vertical text-muted"></i>{% endif %}
+          </td>
+          <td>
+            {% if row.device %}<strong>{{ row.device|linkify }}</strong>
+              <div class="small text-muted">
+                {{ row.device.role|default:"" }}
+                {% if row.device.rack %} · {{ row.device.rack }}{% elif row.device.location %} · {{ row.device.location }}{% endif %}
+              </div>
+            {% endif %}
+          </td>
+          <td>
+            {% for p in row.ports %}
+              <a href="{{ p.obj.get_absolute_url }}">{{ p.obj }}</a>{% if p.kind %} <span class="badge text-bg-light">{{ p.kind }}</span>{% endif %}
+              {% if p.trace_url and not p.selected %}<a href="{{ p.trace_url }}" title="Von hier tracen"><i class="mdi mdi-transit-connection-variant"></i></a>{% endif %}
+              {% if not forloop.last %}<i class="mdi mdi-arrow-left-right text-muted mx-1"></i>{% endif %}
+            {% endfor %}
+          </td>
+          <td class="text-end">{% if row.l2 %}<span class="badge text-bg-info">{{ row.l2 }}</span>{% endif %}</td>
+        </tr>
+      {% else %}
+        <tr>
+          <td class="text-center text-muted">┃</td>
+          <td colspan="3" class="small">
+            {% if row.is_cable %}
+              {% if row.link.color %}<span class="color-label me-1" style="background-color:#{{ row.link.color }}">&nbsp;</span>{% endif %}
+              <a href="{{ row.link.get_absolute_url }}">{{ row.link }}</a>
+              {% if row.link.type %} · {{ row.link.get_type_display }}{% endif %}
+              {% if row.link.length %} · {{ row.link.length|floatformat:"-2" }} {{ row.link.get_length_unit_display }}{% endif %}
+              {% if row.link.status != 'connected' %}<span class="badge text-bg-warning ms-1">{{ row.link.get_status_display }}</span>{% endif %}
+            {% else %}
+              <i class="mdi mdi-wifi"></i> <a href="{{ row.link.get_absolute_url }}">{{ row.link }}</a>
+            {% endif %}
+          </td>
+        </tr>
+      {% endif %}
+    {% endfor %}
+  </table>
+  {% if chain.notes %}
+    <div class="card-footer small">{% for n in chain.notes %}<div><i class="mdi mdi-information-outline"></i> {{ n }}</div>{% endfor %}</div>
+  {% endif %}
+</div>

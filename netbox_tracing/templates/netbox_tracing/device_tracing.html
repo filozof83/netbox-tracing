@@ -1,0 +1,30 @@
+{% extends 'generic/object.html' %}
+{% load helpers %}
+
+{% block content %}
+<div class="card">
+  <h2 class="card-header">Ports – Kabelweg &amp; VLAN</h2>
+  <table class="table table-hover mb-0">
+    <thead>
+      <tr><th>Port</th><th>Upstream</th><th>über</th><th>Downstream</th><th>VLAN (oben)</th><th>Prüfung</th><th></th></tr>
+    </thead>
+    {% for r in port_rows %}
+      {% with ch=r.chain %}
+      <tr>
+        <td><a href="{{ r.port.get_absolute_url }}">{{ r.port }}</a></td>
+        {% if r.cabled %}
+          <td>{% if ch.up_end != r.port %}{{ ch.up_end.device|linkify }} {{ ch.up_end.name }}{% else %}<span class="text-muted">hier</span>{% endif %}</td>
+          <td class="small">{% for d in r.via %}{{ d|linkify }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+          <td>{% if ch.down_end != r.port %}{{ ch.down_end.device|linkify }} {{ ch.down_end.name }}{% else %}<span class="text-muted">offen</span>{% endif %}</td>
+          <td>{% if r.l2 %}<span class="badge text-bg-info">{{ r.l2 }}</span>{% endif %}</td>
+          <td>{% if r.check %}<span class="badge {{ r.check.status.badge }}">{{ r.check.status.label }}</span>{% endif %}</td>
+        {% else %}
+          <td colspan="5" class="text-muted">nicht verkabelt</td>
+        {% endif %}
+        <td class="text-end">{% if r.trace_url %}<a href="{{ r.trace_url }}" class="btn btn-sm btn-outline-primary" title="Tracing"><i class="mdi mdi-transit-connection-variant"></i></a>{% endif %}</td>
+      </tr>
+      {% endwith %}
+    {% endfor %}
+  </table>
+</div>
+{% endblock content %}

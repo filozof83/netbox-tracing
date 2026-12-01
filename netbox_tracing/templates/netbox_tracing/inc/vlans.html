@@ -1,0 +1,74 @@
+{% load helpers %}
+{% with chk=chain.check %}
+<div class="card">
+  <h2 class="card-header">
+    VLAN-Durchgängigkeit Strecke
+    <span class="badge {{ chk.status.badge }} ms-2">{{ chk.status.label }}</span>
+  </h2>
+  <div class="card-body py-2 small">
+    <strong>{{ chain.up_if.device }} {{ chain.up_if }}</strong>
+    <i class="mdi mdi-arrow-left-right mx-1"></i>
+    {% if chain.down_if %}<strong>{{ chain.down_if.device }} {{ chain.down_if }}</strong>{% else %}<em>offen</em>{% endif %}
+  </div>
+  {% if chk.rows %}
+  <table class="table table-sm table-hover mb-0">
+    <thead><tr><th>VLAN</th><th>Name</th><th class="text-center">oben</th><th class="text-center">unten</th><th>Status</th></tr></thead>
+    {% for r in chk.rows %}
+      <tr>
+        <td>{{ r.vid }}</td><td>{{ r.name }}</td>
+        <td class="text-center">{{ r.a|default:"–" }}</td>
+        <td class="text-center">{{ r.b|default:"–" }}</td>
+        <td><span class="badge {{ r.status.badge }}">{{ r.status.label }}</span> <span class="small">{{ r.msg }}</span></td>
+      </tr>
+    {% endfor %}
+  </table>
+  {% endif %}
+  {% if chk.notes %}
+    <div class="card-footer small">{% for n in chk.notes %}<div><i class="mdi mdi-information-outline"></i> {{ n }}</div>{% endfor %}</div>
+  {% endif %}
+</div>
+{% endwith %}
+
+{% if chain.upstream %}
+<div class="card">
+  <h2 class="card-header">VLAN-Weg nach oben <span class="small text-muted ms-2">ab {{ chain.up_if.device }}</span></h2>
+  <div class="accordion accordion-flush" id="up-{{ forloop.counter }}-{{ chain.up_if.pk }}">
+  {% for v in chain.upstream %}
+    <div class="accordion-item">
+      <div class="accordion-header">
+        <button class="accordion-button collapsed py-2 fs-5 fw-normal" type="button" data-bs-toggle="collapse"
+                data-bs-target="#v{{ chain.up_if.pk }}-{{ v.vid }}">
+          <span class="badge {{ v.status.badge }} me-2">{{ v.status.label }}</span>
+          VLAN {{ v.vid }}&nbsp;<span class="text-muted">{{ v.vlan.name }}</span>
+          {% for g in v.gateways %}<span class="badge text-bg-purple ms-2" title="L3/IP in diesem VLAN">L3: {{ g.device }}</span>{% endfor %}
+        </button>
+      </div>
+      <div id="v{{ chain.up_if.pk }}-{{ v.vid }}" class="accordion-collapse collapse{% if v.status.key == 'error' or v.status.key == 'warn' %} show{% endif %}">
+        <div class="accordion-body p-0">
+          <table class="table table-sm mb-0">
+            {% for h in v.hops %}
+              <tr>
+                <td style="padding-left:{{ h.indent }}rem">
+                  {{ h.a.device|linkify }} <a href="{{ h.a.get_absolute_url }}">{{ h.a.name }}</a>{% if h.a_src != h.a %} ({{ h.a_src.name }}){% endif %}
+                  <span class="badge text-bg-light">{{ h.ta|default:"–" }}</span>{% if h.a_all %}<span class="badge text-bg-light" title="tagged-all, aufgelöst über Uplink">all</span>{% endif %}
+                  <i class="mdi mdi-arrow-left-right mx-1"></i>
+                  {{ h.b.device|linkify }} <a href="{{ h.b.get_absolute_url }}">{{ h.b.name }}</a>{% if h.b_src != h.b %} ({{ h.b_src.name }}){% endif %}
+                  <span class="badge text-bg-light">{{ h.tb|default:"–" }}</span>{% if h.b_all %}<span class="badge text-bg-light" title="tagged-all, aufgelöst über Uplink">all</span>{% endif %}
+                </td>
+                <td class="text-end text-nowrap"><span class="badge {{ h.status.badge }}">{{ h.status.label }}</span> <span class="small">{{ h.msg }}</span></td>
+              </tr>
+            {% endfor %}
+            {% for g in v.gateways %}
+              <tr><td colspan="2" class="small"><i class="mdi mdi-router-network"></i> {{ g.device|linkify }}: L3 in VLAN {{ v.vid }} ({{ g.what }})</td></tr>
+            {% endfor %}
+            {% for n in v.notes %}
+              <tr><td colspan="2" class="small text-muted"><i class="mdi mdi-information-outline"></i> {{ n }}</td></tr>
+            {% endfor %}
+          </table>
+        </div>
+      </div>
+    </div>
+  {% endfor %}
+  </div>
+</div>
+{% endif %}

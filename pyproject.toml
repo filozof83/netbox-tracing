@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "netbox-tracing"
+version = "0.3.1"
+description = "NetBox-Plugin: Kabelweg up-/downstream und VLAN-Durchgängigkeit für Ports und Dosen"
+requires-python = ">=3.10"
+
+[tool.setuptools]
+packages = ["netbox_tracing"]
+include-package-data = true
+
+[tool.setuptools.package-data]
+netbox_tracing = ["templates/netbox_tracing/*.html", "templates/netbox_tracing/inc/*.html"]

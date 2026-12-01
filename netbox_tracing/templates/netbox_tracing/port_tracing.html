@@ -1,0 +1,24 @@
+{% extends 'generic/object.html' %}
+
+{% block content %}
+  {% if problems %}
+    <div class="alert alert-danger">
+      <i class="mdi mdi-alert"></i> <strong>VLAN-Probleme gefunden:</strong>
+      <ul class="mb-0">{% for p in problems %}<li>{{ p }}</li>{% endfor %}</ul>
+    </div>
+  {% endif %}
+  {% for chain in chains %}
+    <div class="row mb-3">
+      <div class="col col-12 col-xl-6">{% include 'netbox_tracing/inc/chain.html' %}</div>
+      <div class="col col-12 col-xl-6">
+        {% if chain.check %}
+          {% include 'netbox_tracing/inc/vlans.html' %}
+        {% else %}
+          <div class="card"><div class="card-body text-muted">
+            Kein Interface am oberen Ende – VLANs erst prüfbar, wenn die Strecke an einem Switch-Port endet.
+          </div></div>
+        {% endif %}
+      </div>
+    </div>
+  {% endfor %}
+{% endblock content %}
